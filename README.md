@@ -1,56 +1,56 @@
-# De 10: Duong di ngan nhat tren do thi (Java OOP)
+# Đề 10: Đường đi ngắn nhất trên đồ thị (Java OOP)
 
-## 1. Cau truc thu muc
-- `src/`: Toan bo ma nguon Java huong doi tuong:
-  - `Edge.java`: Bieu dien canh co huong co trong so.
-  - `Graph.java`: Bieu dien do thi (danh sach ke, danh sach canh, ma tran trong so) va doc du lieu tu tep.
-  - `ShortestPathSolver.java`: Cai dat Dijkstra (Mang & Heap nhi phan), Bellman-Ford (co phat hien chu trinh am), Floyd-Warshall, n lan Dijkstra Heap va bo dem so phep toan co ban (`opCount`).
-  - `TestGenerator.java`: Sinh bo du lieu test cho 8 muc kich thuoc (`n = 50..400`) va 6 muc mat do canh (`d = 0.05..0.90`) voi `seed = 2026`, kem bo test nho co dap an, test phan vi du canh am va test chu trinh am.
-  - `ExperimentRunner.java`: Kiem thu tinh dung dan, kiem chung phan vi du canh am & chu trinh am, do thoi gian va so phep toan qua 5 lan chay moi muc, xuat du lieu tho ra `data/raw_results.csv`.
-  - `ChartPlotter.java`: Doc du lieu tu `data/raw_results.csv` va xuat 4 bieu do PNG (bao gom duong thuc nghiem va duong ly thuyet) vao thu muc `visualization/`.
-- `tests/`: Cac tep du lieu dau vao sinh tu dong. Dinh dang moi tep: dong dau chua `n m`, `m` dong tiep theo moi dong chua `u v w`.
-- `data/raw_results.csv`: So lieu tho do duoc sau 5 lan chay tren tung bo test.
-- `visualization/`: Thu muc chua 4 file bieu do `.png` xuat ra tu `ChartPlotter.java`.
+## 1. Cấu trúc thư mục
+- `src/`: Toàn bộ mã nguồn Java hướng đối tượng:
+  - `Edge.java`: Biểu diễn cạnh có hướng có trọng số.
+  - `Graph.java`: Biểu diễn đồ thị (danh sách kề, danh sách cạnh, ma trận trọng số) và đọc dữ liệu từ tệp.
+  - `ShortestPathSolver.java`: Cài đặt Dijkstra (Mảng & Heap nhị phân), Bellman-Ford (có phát hiện chu trình âm), Floyd-Warshall, `n` lần Dijkstra Heap và bộ đếm số phép toán cơ bản (`opCount`).
+  - `TestGenerator.java`: Sinh bộ dữ liệu test cho 8 mức kích thước (`n = 50..400`) và 6 mức mật độ cạnh (`d = 0.05..0.90`) với `seed = 2026`, kèm bộ test nhỏ có đáp án, test phản ví dụ cạnh âm và test chu trình âm.
+  - `ExperimentRunner.java`: Kiểm thử tính đúng đắn, kiểm chứng phản ví dụ cạnh âm & chu trình âm, đo thời gian và số phép toán qua 5 lần chạy mỗi mức, xuất dữ liệu thô ra `data/raw_results.csv`.
+  - `ChartPlotter.java`: Đọc dữ liệu từ `data/raw_results.csv` và xuất 4 biểu đồ PNG (bao gồm đường thực nghiệm và đường lý thuyết) vào thư mục `visualization/`.
+- `tests/`: Các tệp dữ liệu đầu vào sinh tự động. Định dạng mỗi tệp: dòng đầu chứa `n m`, `m` dòng tiếp theo mỗi dòng chứa `u v w`.
+- `data/raw_results.csv`: Số liệu thô đo được sau 5 lần chạy trên từng bộ test.
+- `visualization/`: Thư mục chứa 4 file biểu đồ `.png` xuất ra từ `ChartPlotter.java`.
 
-## 2. Huong dan bien dich va chay (Dong lenh hoac Eclipse)
-Mo Terminal/CMD tai thu muc goc `Nhom22_De10` va chay lan luot 4 lenh sau:
+## 2. Hướng dẫn biên dịch và chạy (Dòng lệnh hoặc Eclipse)
+Mở Terminal/CMD tại thư mục gốc `Nhom22_De10` và chạy lần lượt 4 lệnh sau:
 
-1. Bien dich toan bo ma nguon Java:
+1. Biên dịch toàn bộ mã nguồn Java:
    ```bash
    javac -d bin src/*.java
    ```
-2. Sinh du lieu do thi mau vao thu muc `tests/`:
+2. Sinh dữ liệu đồ thị mẫu vào thư mục `tests/`:
    ```bash
    java -cp bin TestGenerator
    ```
-3. Chay kiem thu va thuc nghiem do hieu nang, xuat ra `data/raw_results.csv`:
+3. Chạy kiểm thử và thực nghiệm đo hiệu năng, xuất ra `data/raw_results.csv`:
    ```bash
    java -cp bin ExperimentRunner
    ```
-4. Ve 4 bieu do phan tich luu vao thu muc `visualization/`:
+4. Vẽ 4 biểu đồ phân tích lưu vào thư mục `visualization/`:
    ```bash
    java -cp bin ChartPlotter
    ```
 
-## 3. Phan tich vi sao Dijkstra sai khi co canh am (Phan vi du)
-- **Nguyen nhan ban chat:** Thuat toan Dijkstra hoat dong dua tren chien luoc **tham lam (Greedy)**. Tai moi buoc, thuat toan chon dinh `u` chua xet co khoang cach tam thoi `dist[u]` nho nhat va **khoa cung** dinh nay (`visited[u] = true`), khang dinh khong ton tai duong di nao khac toi `u` ngan hon nua. Gia dinh nay chi dung khi moi trong so canh deu khong am (`w >= 0`), vi viec di qua them cac dinh trung gian chi lam tong trong so giu nguyen hoac tang len. Khi do thi co canh trong so am, mot duong di vong qua nhieu dinh hon lai co the lam giam tong chi phi xuong thap hon gia tri da chot truoc do.
-- **Do thi phan vi du (`tests/neg_edge_counterexample.txt`):**
-  - Do thi co huong gom 3 dinh `{0, 1, 2}`, dinh nguon `s = 0` va 3 canh:
-    - `0 -> 1` co trong so `w = 2`
-    - `0 -> 2` co trong so `w = 5`
-    - `2 -> 1` co trong so `w = -4`
-- **Dien bien thuc thi:**
-  1. Khoi tao: `dist = [0, INF, INF]`.
-  2. Xet dinh `0`: cap nhat `dist[1] = 2`, `dist[2] = 5`.
-  3. Buoc tham lam tiep theo: Dijkstra thay `dist[1] = 2 < dist[2] = 5` nen chon **dinh `1`** va **khoa dinh `1`** (`visited[1] = true`).
-  4. Xet dinh `2` (`dist[2] = 5`): duyet canh `2 -> 1` (`w = -4`), duong di `0 -> 2 -> 1` co tong chi phi `5 + (-4) = 1 < 2`, nhung vi dinh `1` da bi khoa o buoc 3 nen Dijkstra khong cap nhat lai.
-  5. **Ket qua:** Dijkstra tra ve sai `dist = [0, 2, 5]`, trong khi dap an dung (do Bellman-Ford tim duoc) la `dist = [0, 1, 5]`.
+## 3. Phân tích vì sao Dijkstra sai khi có cạnh âm (Phản ví dụ)
+- **Nguyên nhân bản chất:** Thuật toán Dijkstra hoạt động dựa trên chiến lược **tham lam (Greedy)**. Tại mỗi bước, thuật toán chọn đỉnh `u` chưa xét có khoảng cách tạm thời `dist[u]` nhỏ nhất và **khóa cứng** đỉnh này (`visited[u] = true`), khẳng định không tồn tại đường đi nào khác tới `u` ngắn hơn nữa. Giả định này chỉ đúng khi mọi trọng số cạnh đều không âm (`w >= 0`), vì việc đi qua thêm các đỉnh trung gian chỉ làm tổng trọng số giữ nguyên hoặc tăng lên. Khi đồ thị có cạnh trọng số âm, một đường đi vòng qua nhiều đỉnh hơn lại có thể làm giảm tổng chi phí xuống thấp hơn giá trị đã chốt trước đó.
+- **Đồ thị phản ví dụ (`tests/neg_edge_counterexample.txt`):**
+  - Đồ thị có hướng gồm 3 đỉnh `{0, 1, 2}`, đỉnh nguồn `s = 0` và 3 cạnh:
+    - `0 -> 1` có trọng số `w = 2`
+    - `0 -> 2` có trọng số `w = 5`
+    - `2 -> 1` có trọng số `w = -4`
+- **Diễn biến thực thi:**
+  1. Khởi tạo: `dist = [0, INF, INF]`.
+  2. Xét đỉnh `0`: cập nhật `dist[1] = 2`, `dist[2] = 5`.
+  3. Bước tham lam tiếp theo: Dijkstra thấy `dist[1] = 2 < dist[2] = 5` nên chọn **đỉnh `1`** và **khóa đỉnh `1`** (`visited[1] = true`).
+  4. Xét đỉnh `2` (`dist[2] = 5`): duyệt cạnh `2 -> 1` (`w = -4`), đường đi `0 -> 2 -> 1` có tổng chi phí `5 + (-4) = 1 < 2`, nhưng vì đỉnh `1` đã bị khóa ở bước 3 nên Dijkstra không cập nhật lại.
+  5. **Kết quả:** Dijkstra trả về sai `dist = [0, 2, 5]`, trong khi đáp án đúng (do Bellman-Ford tìm được) là `dist = [0, 1, 5]`.
 
-## 4. Ket luan thuc nghiem & Nguong mat do (APSP)
-- Tren do thi thua (`d = 0.05`), **Dijkstra Heap** `O((n+m) log n)` vuot troi hoan toan ve ca thoi gian thuc thi lan so phep toan so voi **Dijkstra Array** `O(n^2)` va **Bellman-Ford** `O(nm)`.
-- Voi bai toan moi cap dinh (APSP) tai `n = 400` (xem bieu do `visualization/apsp_density_threshold.png`), khi do thi thua thi chay `n` lan Dijkstra Heap nhanh hon; tuy nhien khi mat do canh `d` tang len (khoang `d ~ 0.25 - 0.30` tro len, tuc `m` tien dan ve `n^2`), **Floyd-Warshall** `O(n^3)` bat dau nhanh hon do chi thao tac tuan tu tren mang 2 chieu nguyen thuy, khong ton chi phi quan ly cau truc cay Heap va cap phat doi tuong `Node`.
+## 4. Kết luận thực nghiệm & Ngưỡng mật độ (APSP)
+- Trên đồ thị thưa (`d = 0.05`), **Dijkstra Heap** `O((n+m) log n)` vượt trội hoàn toàn về cả thời gian thực thi lẫn số phép toán so với **Dijkstra Array** `O(n^2)` và **Bellman-Ford** `O(nm)`.
+- Với bài toán mọi cặp đỉnh (APSP) tại `n = 400` (xem biểu đồ `visualization/apsp_density_threshold.png`), khi đồ thị thưa thì chạy `n` lần Dijkstra Heap nhanh hơn; tuy nhiên khi mật độ cạnh `d` tăng lên (khoảng `d ~ 0.25 - 0.30` trở lên, tức `m` tiến dần về `n^2`), **Floyd-Warshall** `O(n^3)` bắt đầu nhanh hơn do chỉ thao tác tuần tự trên mảng 2 chiều nguyên thủy, không tốn chi phí quản lý cấu trúc cây Heap và cấp phát đối tượng `Node`.
 
-### Bieu do ket qua thuc nghiem
+### Biểu đồ kết quả thực nghiệm
 ![SSSP Sparse Time](visualization/sssp_sparse_time.png)
 ![SSSP Sparse Ops](visualization/sssp_sparse_ops.png)
 ![APSP Dense Time](visualization/apsp_dense_time.png)
