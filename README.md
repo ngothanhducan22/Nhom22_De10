@@ -47,8 +47,8 @@ Mở Terminal/CMD tại thư mục gốc `Nhom22_De10` và chạy lần lượt 
   5. **Kết quả:** Dijkstra trả về sai `dist = [0, 2, 5]`, trong khi đáp án đúng (do Bellman-Ford tìm được) là `dist = [0, 1, 5]`.
 
 ## 4. Kết luận thực nghiệm & Ngưỡng mật độ (APSP)
-- Trên đồ thị thưa (`d = 0.05`), **Dijkstra Heap** `O((n+m) log n)` vượt trội hoàn toàn về cả thời gian thực thi lẫn số phép toán so với **Dijkstra Array** `O(n^2)` và **Bellman-Ford** `O(nm)`.
-- Với bài toán mọi cặp đỉnh (APSP) tại `n = 400` (xem biểu đồ `visualization/apsp_density_threshold.png`), khi đồ thị thưa thì chạy `n` lần Dijkstra Heap nhanh hơn; tuy nhiên khi mật độ cạnh `d` tăng lên (khoảng `d ~ 0.25 - 0.30` trở lên, tức `m` tiến dần về `n^2`), **Floyd-Warshall** `O(n^3)` bắt đầu nhanh hơn do chỉ thao tác tuần tự trên mảng 2 chiều nguyên thủy, không tốn chi phí quản lý cấu trúc cây Heap và cấp phát đối tượng `Node`.
+- Trên đồ thị thưa (`d = 0.05`), **Dijkstra Heap** `O((n+m) log n)` (~`0.19 ms`, ~`9.6e3` phép toán tại `n = 400`) vượt trội hoàn toàn về cả thời gian thực thi lẫn số phép toán so với **Dijkstra Array** `O(n^2)` (~`0.40 ms`, ~`1.71e5` phép toán) và **Bellman-Ford** `O(nm)` (~`0.29 ms`, ~`7.6e4` phép toán).
+- Với bài toán mọi cặp đỉnh (APSP) tại `n = 400` (xem biểu đồ `visualization/apsp_density_threshold.png`), khi đồ thị thưa (`d < 0.16`) thì chạy `n` lần Dijkstra Heap (~`66 - 108 ms`) nhanh hơn Floyd-Warshall (~`114 - 118 ms`). Hai đường giao nhau ngay sau mốc `d = 0.15` tại ngưỡng mật độ **`d* ≈ 0.17 – 0.20`** (thuộc vùng chuyển tiếp `d* ≈ 0.16 – 0.25`); khi mật độ cạnh vượt ngưỡng này (từ `d ≥ 0.30` tới `d = 0.90`, tức `m` tiến dần về `n^2`), **Floyd-Warshall** `O(n^3)` (~`120 - 124 ms`) nhanh hơn rõ rệt (tới ~3.3 lần so với ~`409 ms` của `n` lần Dijkstra Heap) do chỉ thao tác tuần tự trên mảng 2 chiều nguyên thủy, không tốn chi phí quản lý cấu trúc cây Heap và cấp phát đối tượng `Node`.
 
 ### Biểu đồ kết quả thực nghiệm
 ![SSSP Sparse Time](visualization/sssp_sparse_time.png)
